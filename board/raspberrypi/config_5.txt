@@ -4,7 +4,7 @@
 # See http://buildroot.org/manual.html#rootfs-custom
 # and http://elinux.org/RPiconfig for a description of config.txt syntax
 
-kernel=Image
+kernel=kernel_2712.img
 
 # To use an external initramfs file
 #initramfs rootfs.cpio.gz
@@ -12,3 +12,6 @@ kernel=Image
 # Disable overscan assuming the display supports displaying the full resolution
 # If the text shown on the screen disappears off the edge, comment this out
 disable_overscan=1
+arm_64bit=1
+dtparam=audio=off
+dtparam=i2c_arm=on

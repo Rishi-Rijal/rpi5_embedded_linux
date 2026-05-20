@@ -1,1 +1,1 @@
-root=/dev/mmcblk0p2 rootwait console=tty1 console=ttyAMA10,115200
+root=PARTUUID=00000000-02 rootwait rootfstype=ext4 console=tty1 console=ttyAMA10,115200

@@ -1,7 +1,7 @@
 #!/bin/bash
 
 set -e
-
+cp "${BINARIES_DIR}/Image" "${BINARIES_DIR}/kernel_2712.img"
 BOARD_DIR="$(dirname $0)"
 BOARD_NAME="$(basename ${BOARD_DIR})"
 GENIMAGE_CFG="${BOARD_DIR}/genimage-${BOARD_NAME}.cfg"
