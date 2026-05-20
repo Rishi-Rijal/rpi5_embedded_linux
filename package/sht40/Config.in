@@ -1,0 +1,5 @@
+config BR2_PACKAGE_SHT40
+	bool "sht40"
+	help
+	  SHT40 temperature and humidity sensor driver
+	  for Raspberry Pi 5 over I2C.
