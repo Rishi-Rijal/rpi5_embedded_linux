@@ -1,0 +1,13 @@
+#!/bin/sh
+case "$1" in
+  start)
+    printf "Syncing time via NTP: "
+    ntpd -q -n -p pool.ntp.org >/dev/null 2>&1 && echo "OK" || echo "FAIL"
+    ;;
+  stop)
+    ;;
+  *)
+    echo "Usage: $0 {start|stop}"
+    exit 1
+esac
+exit 0

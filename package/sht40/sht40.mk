@@ -9,6 +9,7 @@ endef
 
 define SHT40_INSTALL_TARGET_CMDS
     $(INSTALL) -D -m 0755 $(@D)/sht40 $(TARGET_DIR)/usr/bin/sht40
+    $(INSTALL) -D -m 0755 $(TOPDIR)/package/sht40/src/monitor.sh $(TARGET_DIR)/usr/bin/sht40-monitor
 endef
 
 $(eval $(generic-package))
