@@ -1,0 +1,28 @@
+#!/bin/sh
+# Note: Using /bin/sh since Buildroot targets typically use BusyBox ash
+
+for hwmon in /sys/class/hwmon/hwmon*; do
+    # Check if the directory exists to handle the case where no hwmon devices exist at all
+    [ -d "$hwmon" ] || continue
+
+    if grep -q "sht4" "$hwmon/name" 2>/dev/null; then
+        echo "Found SHT4x sensor at: $hwmon"
+
+        temp=$(cat "$hwmon/temp1_input" 2>/dev/null)
+        humi=$(cat "$hwmon/humidity1_input" 2>/dev/null)
+
+        # Check if we successfully read the data
+        if [ -n "$temp" ] && [ -n "$humi" ]; then
+            # Format raw millidegrees/millipercent to 1 decimal place safely
+            printf "Temperature: %.1f °C\n" "$(echo "scale=1; $temp / 1000" | bc 2>/dev/null || awk "BEGIN {print $temp/1000}")"
+            printf "Humidity:    %.1f %%\n" "$(echo "scale=1; $humi / 1000" | bc 2>/dev/null || awk "BEGIN {print $humi/1000}")"
+            exit 0
+        else
+            echo "Sensor found, but failed to read data."
+            exit 1
+        fi
+    fi
+done
+
+echo "SHT4x sensor not found!"
+exit 1

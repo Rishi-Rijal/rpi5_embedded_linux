@@ -1,0 +1,52 @@
+#!/bin/sh
+#Default interval is 1 second if no argument is passed
+INTERVAL="${1:-1}"
+
+# Ensure the interval is a valid positive integer
+if ! echo "$INTERVAL" | grep -qE '^[0-9]+$'; then
+    echo "Error: Interval must be a positive integer (seconds)."
+    echo "Usage: $0 [interval_in_seconds]"
+    exit 1
+fi
+
+echo "Monitoring for SHT4x sensor every ${INTERVAL}s... Press [CTRL+C] to stop."
+echo "------------------------------------------------------------"
+
+while true; do
+    SENSOR_FOUND=false
+
+    for hwmon in /sys/class/hwmon/hwmon*; do
+        # Skip if no hwmon folders exist at all
+        [ -d "$hwmon" ] || continue
+
+        if grep -q "sht4" "$hwmon/name" 2>/dev/null; then
+            SENSOR_FOUND=true
+
+            temp=$(cat "$hwmon/temp1_input" 2>/dev/null)
+            humi=$(cat "$hwmon/humidity1_input" 2>/dev/null)
+
+            if [ -n "$temp" ] && [ -n "$humi" ]; then
+                # Grab the timestamp for tracking
+                TIMESTAMP=$(date "+%Y-%m-%d %H:%M:%S")
+
+                # Math formatting using awk (lightweight and native to Buildroot/BusyBox)
+                T_OUT=$(awk "BEGIN {printf \"%.1f\", $temp / 1000}")
+                H_OUT=$(awk "BEGIN {printf \"%.1f\", $humi / 1000}")
+
+                echo "[$TIMESTAMP] Temp: ${T_OUT}°C | Humidity: ${H_OUT}%"
+            else
+                echo "[$(date "+%H:%M:%S")] Sensor detected but read failed (check connection)."
+            fi
+            # Remove 'break' if you expect multiple SHT4x sensors;
+            # keep it if there is only ever one.
+            break
+        fi
+    done
+
+    if [ "$SENSOR_FOUND" = "false" ]; then
+        echo "[$(date "+%H:%M:%S")] SHT4x sensor not found!"
+    fi
+
+    # Pause for the specified execution interval
+    sleep "$INTERVAL"
+done
